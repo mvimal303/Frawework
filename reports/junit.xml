@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="2.16801">
+<testsuite name="HomePage.spec.ts" timestamp="2026-04-29T07:11:02.138Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.165" errors="0">
+<testcase name="Home Page › should display the correct title" classname="HomePage.spec.ts" time="1.165">
+</testcase>
+</testsuite>
+</testsuites>

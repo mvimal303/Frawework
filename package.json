@@ -1,0 +1,29 @@
+{
+  "name": "frameworkusingai",
+  "version": "1.0.0",
+  "description": "Comprehensive Playwright Test Automation Framework",
+  "main": "framework.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:dev": "playwright test --config=playwright.config.js --env=dev",
+    "test:staging": "playwright test --config=playwright.config.js --env=staging",
+    "test:prod": "playwright test --config=playwright.config.js --env=prod",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:parallel": "playwright test --workers=4",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "keywords": ["playwright", "testing", "automation", "e2e"],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^25.6.0",
+    "dotenv": "^16.3.1",
+    "@faker-js/faker": "^8.3.1"
+  }
+}

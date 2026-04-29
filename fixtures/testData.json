@@ -1,0 +1,43 @@
+{
+  "searchKeywords": [
+    "JavaScript",
+    "TypeScript",
+    "Playwright",
+    "Automation Testing",
+    "Web Testing",
+    "E2E Testing"
+  ],
+  "users": [
+    {
+      "id": 1,
+      "username": "testuser1",
+      "email": "testuser1@example.com",
+      "password": "TestPassword123!"
+    },
+    {
+      "id": 2,
+      "username": "testuser2",
+      "email": "testuser2@example.com",
+      "password": "TestPassword456!"
+    }
+  ],
+  "testData": {
+    "validSearchQueries": ["test", "automation", "framework"],
+    "invalidSearchQueries": ["@@@@", "<<>>", "|||"],
+    "specialCharacters": ["!", "@", "#", "$", "%", "^", "&", "*"]
+  },
+  "environments": {
+    "dev": {
+      "baseURL": "http://localhost:3000",
+      "apiURL": "http://localhost:3001/api"
+    },
+    "staging": {
+      "baseURL": "https://staging.example.com",
+      "apiURL": "https://staging.example.com/api"
+    },
+    "prod": {
+      "baseURL": "https://www.example.com",
+      "apiURL": "https://www.example.com/api"
+    }
+  }
+}

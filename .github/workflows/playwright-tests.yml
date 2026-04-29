@@ -1,0 +1,130 @@
+name: Playwright Tests CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    # Run nightly tests at 2 AM UTC
+    - cron: '0 2 * * *'
+
+jobs:
+  test:
+    name: Test on Node ${{ matrix.node-version }}
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run tests (Dev Environment)
+        run: ENV=dev npm test
+        continue-on-error: false
+
+      - name: Run tests (Staging Environment)
+        run: ENV=staging npm test
+        continue-on-error: true
+
+      - name: Upload HTML Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: html-report-node-${{ matrix.node-version }}
+          path: reports/html/
+          retention-days: 30
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-node-${{ matrix.node-version }}
+          path: reports/test-results.json
+          retention-days: 30
+
+      - name: Upload Videos on Failure
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: videos-node-${{ matrix.node-version }}
+          path: reports/test-results/
+          retention-days: 7
+
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: Test Results - Node ${{ matrix.node-version }}
+          path: reports/test-results.json
+          reporter: 'java-junit'
+
+  cross-browser:
+    name: Cross-Browser Testing
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run tests on Chromium
+        run: npm run test:chromium
+        continue-on-error: true
+
+      - name: Run tests on Firefox
+        run: npm run test:firefox
+        continue-on-error: true
+
+      - name: Run tests on Webkit
+        run: npm run test:webkit
+        continue-on-error: true
+
+      - name: Upload cross-browser results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross-browser-reports
+          path: reports/
+          retention-days: 30
+
+  test-summary:
+    name: Test Summary
+    if: always()
+    runs-on: ubuntu-latest
+    needs: [test]
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Publish test summary
+        run: |
+          echo "## Test Execution Summary"
+          echo "All tests have been executed. Check the artifacts for detailed reports."
